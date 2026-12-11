@@ -3,10 +3,14 @@ const { Server } = require('socket.io')
 const jwt = require('jsonwebtoken')
 const Conversation = require('../models/Conversation')
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(origin => origin.trim())
+  
 function initializeSocket(server) {
   const io = new Server(server, {
     cors: {
-      origin: 'http://localhost:5173',
+      origin: allowedOrigins,
       methods: ['GET', 'POST'],
     },
   })

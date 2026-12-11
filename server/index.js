@@ -12,7 +12,11 @@ const conversationRoutes = require('./src/routes/conversationRoutes')
 
 const app = express()
 
-app.use(cors())
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(origin => origin.trim())
+
+app.use(cors({ origin: allowedOrigins }))
 app.use(express.json())
 
 app.use('/api/users', userRoutes)
@@ -30,11 +34,9 @@ app.get('/api/test', (req, res) => {
   })
 })
 
-// Create one HTTP server for Express and Socket.IO.
 const server = http.createServer(app)
-
-// Initialize Socket.IO and make it available to controllers.
 const io = initializeSocket(server)
+
 app.set('io', io)
 
 const PORT = process.env.PORT || 5000
@@ -42,7 +44,7 @@ const PORT = process.env.PORT || 5000
 const startServer = async () => {
   await connectDB()
 
-  server.listen(PORT, () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Chatzy server running on port ${PORT}`)
   })
 }

@@ -1,5 +1,5 @@
 
-const API_URL = 'http://localhost:5000/api'
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api`
 
 async function request(endpoint, options = {}) {
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -35,46 +35,34 @@ export function loginUser(credentials) {
 
 export function getMyProfile(token) {
   return request('/users/profile', {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   })
 }
-
 
 export function getUsers(token) {
   return request('/users', {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   })
 }
-
 
 export function createConversation(token, recipientId) {
   return request('/conversations', {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ recipientId }),
   })
 }
 
 export function getConversationMessages(token, conversationId) {
   return request(`/conversations/${conversationId}/messages`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   })
 }
 
 export function sendConversationMessage(token, conversationId, text) {
   return request(`/conversations/${conversationId}/messages`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ text }),
   })
 }
