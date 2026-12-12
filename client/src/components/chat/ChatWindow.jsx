@@ -9,6 +9,7 @@ function ChatWindow({
   loading,
   error,
   sending,
+  onBack,
 }) {
   const messagesEndRef = useRef(null)
 
@@ -30,11 +31,20 @@ function ChatWindow({
   return (
     <main className="chat-window">
       <header className="chat-window-header">
+        <button
+          type="button"
+          className="mobile-back-button"
+          onClick={onBack}
+          aria-label="Back to chats"
+        >
+          ←
+        </button>
+
         <div className="chat-avatar">
           {selectedChat.avatar}
         </div>
 
-        <div>
+        <div className="chat-header-info">
           <h2>{selectedChat.name}</h2>
           <span>Chatzy user</span>
         </div>
@@ -46,9 +56,7 @@ function ChatWindow({
             Loading conversation...
           </p>
         ) : error ? (
-          <p className="no-chats-found">
-            {error}
-          </p>
+          <p className="no-chats-found">{error}</p>
         ) : messages.length === 0 ? (
           <p className="no-chats-found">
             No messages yet. Say hello!

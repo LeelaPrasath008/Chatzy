@@ -66,6 +66,7 @@ function App() {
   const selectionRequest = useRef(0)
   const socketRef = useRef(null)
   const joinedConversationRef = useRef(null)
+  const [showMobileChat, setShowMobileChat] = useState(false)
   // Restore login session
   useEffect(() => {
     async function restoreSession() {
@@ -245,6 +246,7 @@ function App() {
     setAuthMode('login')
     setAuthError('')
     setMessagesError('')
+    setShowMobileChat(false)
   }
 
   // Open an existing conversation or create a new one
@@ -252,6 +254,7 @@ function App() {
     const requestNumber = ++selectionRequest.current
 
     setSelectedChat(chat)
+    setShowMobileChat(true)
     setActiveConversation(null)
     setMessages([])
     setMessagesError('')
@@ -361,7 +364,7 @@ function App() {
 
   // Main Chatzy application
   return (
-    <div className="app-container">
+    <div className={`app-container ${showMobileChat ? 'mobile-chat-open' : ''}`}>
       <Sidebar
         user={currentUser}
         onLogout={handleLogout}
@@ -382,6 +385,7 @@ function App() {
         loading={messagesLoading}
         error={messagesError}
         sending={sending}
+        onBack={() => setShowMobileChat(false)}
       />
     </div>
   )
