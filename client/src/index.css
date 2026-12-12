@@ -1,4 +1,16 @@
 
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #172b3a;
+  background: #f4f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -12,18 +24,15 @@ body,
   min-height: 100%;
 }
 
-html,
 body {
-  overflow-x: hidden;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f8fafc;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -31,6 +40,25 @@ button {
   cursor: pointer;
 }
 
-#root {
-  min-height: 100vh;
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: #b8f3d5;
+  color: #103d2b;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8e1e8;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

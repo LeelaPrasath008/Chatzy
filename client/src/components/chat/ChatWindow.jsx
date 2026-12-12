@@ -14,16 +14,14 @@ function ChatWindow({
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: 'smooth',
-    })
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
 
   if (!selectedChat) {
     return (
       <main className="chat-window empty-chat">
         <h2>Welcome to Chatzy</h2>
-        <p>Select a user to start messaging.</p>
+        <p>Select someone and start a conversation.</p>
       </main>
     )
   }
@@ -32,34 +30,32 @@ function ChatWindow({
     <main className="chat-window">
       <header className="chat-window-header">
         <button
-          type="button"
           className="mobile-back-button"
+          type="button"
           onClick={onBack}
-          aria-label="Back to chats"
+          aria-label="Back to messages"
         >
           ←
         </button>
 
         <div className="chat-avatar">
-          {selectedChat.avatar}
+          {selectedChat.avatar || selectedChat.name?.charAt(0)?.toUpperCase() || '?'}
         </div>
 
-        <div className="chat-header-info">
+        <div>
           <h2>{selectedChat.name}</h2>
-          <span>Chatzy user</span>
+          <span>{selectedChat.email || 'Chatzy user'}</span>
         </div>
       </header>
 
       <section className="messages-container">
         {loading ? (
-          <p className="no-chats-found">
-            Loading conversation...
-          </p>
+          <p className="no-chats-found">Loading conversation...</p>
         ) : error ? (
           <p className="no-chats-found">{error}</p>
         ) : messages.length === 0 ? (
           <p className="no-chats-found">
-            No messages yet. Say hello!
+            This is the beginning of your conversation. Say hello!
           </p>
         ) : (
           messages.map((message) => (
@@ -76,9 +72,7 @@ function ChatWindow({
                   <span>{message.time}</span>
 
                   {message.sender === 'You' && (
-                    <span className="message-status sent">
-                      ✓
-                    </span>
+                    <span className="message-status sent">✓</span>
                   )}
                 </div>
               </div>

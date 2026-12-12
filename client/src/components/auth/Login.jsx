@@ -1,5 +1,7 @@
+
 import { useState } from 'react'
 import './Auth.css'
+
 function Login({ onLogin, onSwitchToRegister, loading, error }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -7,7 +9,6 @@ function Login({ onLogin, onSwitchToRegister, loading, error }) {
 
   function handleSubmit(event) {
     event.preventDefault()
-
     onLogin({ email, password })
   }
 
@@ -16,23 +17,25 @@ function Login({ onLogin, onSwitchToRegister, loading, error }) {
       <div className="auth-brand">
         <div className="auth-logo">C</div>
         <h1>Chatzy</h1>
-        <p>Messages that bring people together.</p>
+        <p>Your space to connect with everyone.</p>
       </div>
 
       <div className="auth-card">
         <div className="auth-heading">
-          <h2>Welcome back</h2>
-          <p>Sign in to continue your conversations.</p>
+          <h2>Welcome back 👋</h2>
+          <p>Sign in to pick up right where you left off.</p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="login-email">Email address</label>
+
           <input
             id="login-email"
             type="email"
             placeholder="you@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
             required
           />
 
@@ -45,6 +48,7 @@ function Login({ onLogin, onSwitchToRegister, loading, error }) {
               placeholder="Enter your password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
               required
             />
 
@@ -64,20 +68,20 @@ function Login({ onLogin, onSwitchToRegister, loading, error }) {
             className="auth-submit"
             disabled={loading}
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? 'Signing in...' : 'Sign in →'}
           </button>
         </form>
 
         <p className="auth-switch">
-          Don't have an account?{' '}
+          New to Chatzy?{' '}
           <button type="button" onClick={onSwitchToRegister}>
-            Create account
+            Create an account
           </button>
         </p>
       </div>
 
       <p className="auth-footer">
-        © 2026 Chatzy. Stay connected.
+        © 2026 Chatzy. Made for meaningful conversations.
       </p>
     </div>
   )

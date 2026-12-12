@@ -13,7 +13,13 @@ function ChatList({ chats, selectedChat, onSelectChat, loading, error }) {
   return (
     <section className="chat-list">
       <div className="chat-list-header">
-        <h2>Chats</h2>
+        <div>
+          <h2>Messages</h2>
+          <p style={{ color: '#98a5b1', fontSize: '12px', marginTop: '5px' }}>
+            Stay close, wherever you are.
+          </p>
+        </div>
+
         <button type="button" title="New chat">＋</button>
       </div>
 
@@ -27,7 +33,7 @@ function ChatList({ chats, selectedChat, onSelectChat, loading, error }) {
 
       <div className="chat-items">
         {loading ? (
-          <p className="no-chats-found">Loading users...</p>
+          <p className="no-chats-found">Finding your people...</p>
         ) : error ? (
           <p className="no-chats-found">{error}</p>
         ) : filteredChats.length > 0 ? (
@@ -38,15 +44,23 @@ function ChatList({ chats, selectedChat, onSelectChat, loading, error }) {
                 selectedChat?.id === chat.id ? 'selected' : ''
               }`}
               onClick={() => onSelectChat(chat)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onSelectChat(chat)
+                }
+              }}
             >
               <div className="chat-avatar">
-                {chat.avatar}
+                {chat.avatar || chat.name?.charAt(0)?.toUpperCase() || '?'}
               </div>
 
               <div className="chat-info">
                 <div className="chat-top-row">
                   <strong>{chat.name}</strong>
-                  <span>Chatzy</span>
+                  <span>CHATZY</span>
                 </div>
 
                 <div className="chat-bottom-row">
@@ -58,7 +72,7 @@ function ChatList({ chats, selectedChat, onSelectChat, loading, error }) {
         ) : (
           <p className="no-chats-found">
             {searchTerm
-              ? 'No users match your search.'
+              ? 'No people match your search.'
               : 'No other users registered yet.'}
           </p>
         )}

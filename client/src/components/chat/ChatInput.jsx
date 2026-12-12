@@ -9,9 +9,7 @@ function ChatInput({ onSendMessage, disabled = false }) {
 
     const trimmedMessage = message.trim()
 
-    if (!trimmedMessage || disabled) {
-      return
-    }
+    if (!trimmedMessage || disabled) return
 
     onSendMessage(trimmedMessage)
     setMessage('')
@@ -21,17 +19,18 @@ function ChatInput({ onSendMessage, disabled = false }) {
     <form className="chat-input-container" onSubmit={handleSubmit}>
       <input
         type="text"
-        placeholder="Type a message..."
+        placeholder="Write your message..."
         value={message}
         onChange={(event) => setMessage(event.target.value)}
         disabled={disabled}
+        aria-label="Write a message"
       />
 
       <button
         type="submit"
         disabled={disabled || !message.trim()}
       >
-        {disabled ? 'Please wait...' : 'Send'}
+        {disabled ? 'Sending...' : 'Send ↗'}
       </button>
     </form>
   )

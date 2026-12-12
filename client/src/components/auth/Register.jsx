@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import './Auth.css'
 
@@ -31,37 +32,42 @@ function Register({ onRegister, onSwitchToLogin, loading, error }) {
       <div className="auth-brand">
         <div className="auth-logo">C</div>
         <h1>Chatzy</h1>
-        <p>Messages that bring people together.</p>
+        <p>Your space to connect with everyone.</p>
       </div>
 
       <div className="auth-card">
         <div className="auth-heading">
-          <h2>Create your account</h2>
-          <p>Join Chatzy and start connecting.</p>
+          <h2>Create your account ✨</h2>
+          <p>Join the conversation. Your people are waiting.</p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="register-username">Username</label>
+
           <input
             id="register-username"
             type="text"
             placeholder="Choose a username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
             required
           />
 
           <label htmlFor="register-email">Email address</label>
+
           <input
             id="register-email"
             type="email"
             placeholder="you@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
             required
           />
 
           <label htmlFor="register-password">Password</label>
+
           <div className="password-field">
             <input
               id="register-password"
@@ -69,6 +75,7 @@ function Register({ onRegister, onSwitchToLogin, loading, error }) {
               placeholder="At least 6 characters"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
               required
             />
 
@@ -82,12 +89,14 @@ function Register({ onRegister, onSwitchToLogin, loading, error }) {
           </div>
 
           <label htmlFor="confirm-password">Confirm password</label>
+
           <input
             id="confirm-password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Enter your password again"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
+            autoComplete="new-password"
             required
           />
 
@@ -102,7 +111,7 @@ function Register({ onRegister, onSwitchToLogin, loading, error }) {
             className="auth-submit"
             disabled={loading}
           >
-            {loading ? 'Creating account...' : 'Create account'}
+            {loading ? 'Creating account...' : 'Create account →'}
           </button>
         </form>
 
@@ -115,7 +124,7 @@ function Register({ onRegister, onSwitchToLogin, loading, error }) {
       </div>
 
       <p className="auth-footer">
-        © 2026 Chatzy. Stay connected.
+        © 2026 Chatzy. Made for meaningful conversations.
       </p>
     </div>
   )
