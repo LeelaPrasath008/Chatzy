@@ -16,6 +16,7 @@ import {
   createConversation,
   getConversationMessages,
   sendConversationMessage,
+  deleteConversationMessage,
 } from './services/api'
 
 import './App.css'
@@ -164,6 +165,17 @@ function App() {
           formatMessage(newMessage, currentUser),
         ]
       })
+
+    // Remove deleted messages from the active conversation.
+    socket.on('message:deleted', ({ conversationId, messageId }) => {
+      if (conversationId !== activeConversation?._id) return
+
+      setMessages((previousMessages) =>
+        previousMessages.filter(
+          (message) => message.id !== messageId
+        )
+      )
+    })
     })
 
     return () => {
@@ -324,6 +336,35 @@ function App() {
     }
   }
 
+  // Delete one of my messages for everyone.
+  async function handleDeleteMessage(messageId) {
+    if (!activeConversation) return
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this message for everyone?'
+    )
+
+    if (!confirmed) return
+
+    try {
+      setMessagesError('')
+
+      await deleteConversationMessage(
+        token,
+        activeConversation._id,
+        messageId
+      )
+
+      // Update the sender's screen immediately.
+      setMessages((previousMessages) =>
+        previousMessages.filter(
+          (message) => message.id !== messageId
+        )
+      )
+    } catch (error) {
+      setMessagesError(error.message)
+    }
+  }
   // Restore-session loading screen
   if (authLoading) {
     return (
@@ -382,6 +423,7 @@ function App() {
         selectedChat={selectedChat}
         messages={messages}
         onSendMessage={handleSendMessage}
+        onDeleteMessage={handleDeleteMessage}
         loading={messagesLoading}
         error={messagesError}
         sending={sending}

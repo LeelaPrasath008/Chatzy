@@ -66,3 +66,14 @@ export function sendConversationMessage(token, conversationId, text) {
     body: JSON.stringify({ text }),
   })
 }
+
+
+export function deleteConversationMessage(token, conversationId, messageId) {
+  return request(
+    `/conversations/${conversationId}/messages/${messageId}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  )
+}

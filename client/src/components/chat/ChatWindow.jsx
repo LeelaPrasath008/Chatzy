@@ -6,6 +6,7 @@ function ChatWindow({
   selectedChat,
   messages,
   onSendMessage,
+  onDeleteMessage,
   loading,
   error,
   sending,
@@ -72,7 +73,19 @@ function ChatWindow({
                   <span>{message.time}</span>
 
                   {message.sender === 'You' && (
-                    <span className="message-status sent">✓</span>
+                    <>
+                      <span className="message-status sent">✓</span>
+
+                      <button
+                        type="button"
+                        className="delete-message-button"
+                        onClick={() => onDeleteMessage(message.id)}
+                        title="Delete for everyone"
+                        aria-label="Delete message for everyone"
+                      >
+                        Delete
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

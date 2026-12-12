@@ -207,9 +207,110 @@ const sendMessage = async (req, res) => {
   }
 }
 
+
+// Delete a message for everyone
+const deleteMessage = async (req, res) => {
+  try {
+    const { conversationId, messageId } = req.params
+    const currentUserId = req.user.userId
+
+    if (
+      !mongoose.isValidObjectId(conversationId) ||
+      !mongoose.isValidObjectId(messageId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid conversation or message ID',
+      })
+    }
+
+    // Confirm that the logged-in user belongs to this conversation.
+    const conversation = await Conversation.findOne({
+      _id: conversationId,
+      participants: currentUserId,
+    })
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        message: 'Conversation not found',
+      })
+    }
+
+    // Find the message inside this conversation.
+    const message = await Message.findOne({
+      _id: messageId,
+      conversation: conversationId,
+    })
+
+    if (!message) {
+      return res.status(404).json({
+        success: false,
+        message: 'Message not found',
+      })
+    }
+
+    // Only the original sender can delete the message.
+    if (message.sender.toString() !== currentUserId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only delete your own messages',
+      })
+    }
+
+    // Check whether this is currently the latest message.
+    const latestMessage = await Message.findOne({
+      conversation: conversationId,
+    }).sort({ createdAt: -1 })
+
+    const wasLatestMessage =
+      latestMessage &&
+      latestMessage._id.toString() === message._id.toString()
+
+    // Permanently delete the message.
+    await Message.findByIdAndDelete(messageId)
+
+    // If it was the latest message, update the conversation preview.
+    if (wasLatestMessage) {
+      const previousMessage = await Message.findOne({
+        conversation: conversationId,
+      }).sort({ createdAt: -1 })
+
+      conversation.lastMessage = previousMessage
+        ? previousMessage.text
+        : ''
+
+      await conversation.save()
+    }
+
+    // Notify everyone currently in this conversation.
+    const io = req.app.get('io')
+
+    io.to(`conversation:${conversationId}`).emit('message:deleted', {
+      conversationId,
+      messageId,
+    })
+
+    return res.status(200).json({
+      success: true,
+      message: 'Message deleted for everyone',
+      messageId,
+      conversationId,
+    })
+  } catch (error) {
+    console.error('Delete message error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while deleting message',
+    })
+  }
+}
+
 module.exports = {
   createConversation,
   getConversations,
   getMessages,
   sendMessage,
+  deleteMessage,
 }
