@@ -6,14 +6,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   position: relative;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 35px 20px;
   background:
     radial-gradient(ellipse at 10% 15%, rgba(19,185,129,0.16), transparent 35%),
     radial-gradient(ellipse at 90% 85%, rgba(30,100,120,0.12), transparent 35%),
     #f2f6f8;
+}
+.auth-brand,
+.auth-card,
+.auth-footer {
+  flex-shrink: 0;
 }
 
 .auth-brand {
