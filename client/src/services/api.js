@@ -77,3 +77,10 @@ export function deleteConversationMessage(token, conversationId, messageId) {
     }
   )
 }
+
+export function markConversationAsRead(token, conversationId) {
+  return request(`/conversations/${conversationId}/read`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+}

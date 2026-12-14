@@ -9,6 +9,7 @@ const {
   getConversations,
   getMessages,
   sendMessage,
+  markMessagesAsSeen,
   deleteMessage,
 } = require('../controllers/conversationController')
 
@@ -26,6 +27,12 @@ router.get('/:conversationId/messages', getMessages)
 
 // Send a message
 router.post('/:conversationId/messages', sendMessage)
+
+// Mark incoming messages as seen
+router.patch(
+  "/:conversationId/read",
+  markMessagesAsSeen
+)
 
 // Delete a message for everyone
 router.delete(

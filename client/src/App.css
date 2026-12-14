@@ -412,12 +412,22 @@
   font-size: 9px;
 }
 
-.message-status.sent {
-  color: #16aa78;
+/* Message delivery status ticks */
+.message-meta .message-status {
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: -2px;
+  margin-left: 2px;
 }
 
+.message-meta .message-status.sent,
+.message-meta .message-status.delivered {
+  color: #98a6ad;
+}
+
+.message-meta .message-status.seen {
+  color: #2699e8;
+}
 @keyframes messageAppear {
   from {
     opacity: 0;

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 
 import Sidebar from './components/layout/Sidebar'
@@ -17,12 +16,13 @@ import {
   getConversationMessages,
   sendConversationMessage,
   deleteConversationMessage,
+  markConversationAsRead,
 } from './services/api'
 
 import './App.css'
 import { createSocketConnection } from './services/socket'
 
-// Convert a database message into the format ChatWindow displays
+// Convert a database message into the format ChatWindow displays.
 function formatMessage(message, currentUser) {
   const senderId = message.sender?._id || message.sender
   const currentUserId = currentUser?._id || currentUser?.id
@@ -37,7 +37,7 @@ function formatMessage(message, currentUser) {
       hour: '2-digit',
       minute: '2-digit',
     }),
-    status: 'sent',
+    status: message.status || 'sent',
   }
 }
 
@@ -63,12 +63,19 @@ function App() {
   const [messagesError, setMessagesError] = useState('')
   const [sending, setSending] = useState(false)
 
-  // Prevent an older conversation request from replacing a newer selection
+  // Refs
   const selectionRequest = useRef(0)
   const socketRef = useRef(null)
   const joinedConversationRef = useRef(null)
+  const activeConversationRef = useRef(null)
+
+  // Keep the active conversation ID available to socket listeners
+  // without reconnecting the socket every time the conversation changes.
+  activeConversationRef.current = activeConversation?._id || null
+
   const [showMobileChat, setShowMobileChat] = useState(false)
-  // Restore login session
+
+  // Restore login session.
   useEffect(() => {
     async function restoreSession() {
       const savedToken = localStorage.getItem('chatzy_token')
@@ -92,7 +99,7 @@ function App() {
     restoreSession()
   }, [])
 
-  // Load registered users after login
+  // Load registered users after login.
   useEffect(() => {
     if (!token) {
       setUsers([])
@@ -127,10 +134,9 @@ function App() {
     loadUsers()
   }, [token])
 
-
   // Connect to Socket.IO whenever the user is authenticated.
   useEffect(() => {
-    if (!token) return
+    if (!token || !currentUser) return
 
     const socket = createSocketConnection(token)
     socketRef.current = socket
@@ -151,8 +157,30 @@ function App() {
       console.error('Socket connection failed:', error.message)
     })
 
-    // Receive messages from other connected users.
+    // Receive new messages.
     socket.on('message:new', (newMessage) => {
+      const conversationId = String(
+        newMessage.conversation?._id || newMessage.conversation
+      )
+
+      const senderId = String(
+        newMessage.sender?._id || newMessage.sender
+      )
+
+      const currentUserId = String(currentUser._id || currentUser.id)
+
+      // Acknowledge delivery when another user sent this message.
+      if (senderId !== currentUserId) {
+        socket.emit('message:delivered', {
+          messageId: newMessage._id,
+        })
+      }
+
+      // Only display messages belonging to the currently open chat.
+      if (conversationId !== String(activeConversationRef.current)) {
+        return
+      }
+
       setMessages((previousMessages) => {
         const alreadyExists = previousMessages.some(
           (message) => message.id === newMessage._id
@@ -166,16 +194,74 @@ function App() {
         ]
       })
 
+      // If the chat is open, immediately mark the received message as seen.
+      if (senderId !== currentUserId) {
+        markConversationAsRead(token, conversationId)
+          .then((data) => {
+            const seenIds = new Set(
+              (data.messageIds || []).map(String)
+            )
+
+            setMessages((previousMessages) =>
+              previousMessages.map((message) =>
+                seenIds.has(String(message.id))
+                  ? { ...message, status: 'seen' }
+                  : message
+              )
+            )
+          })
+          .catch((error) => {
+            console.error('Could not mark message as seen:', error.message)
+          })
+      }
+    })
+
     // Remove deleted messages from the active conversation.
     socket.on('message:deleted', ({ conversationId, messageId }) => {
-      if (conversationId !== activeConversation?._id) return
+      if (
+        String(conversationId) !==
+        String(activeConversationRef.current)
+      ) {
+        return
+      }
 
       setMessages((previousMessages) =>
         previousMessages.filter(
-          (message) => message.id !== messageId
+          (message) => String(message.id) !== String(messageId)
         )
       )
     })
+
+    // Update outgoing messages when the recipient receives them.
+    socket.on('messages:delivered', ({ messageIds }) => {
+      const deliveredIds = new Set((messageIds || []).map(String))
+
+      setMessages((previousMessages) =>
+        previousMessages.map((message) => {
+          if (
+            message.sender === 'You' &&
+            deliveredIds.has(String(message.id)) &&
+            message.status !== 'seen'
+          ) {
+            return { ...message, status: 'delivered' }
+          }
+
+          return message
+        })
+      )
+    })
+
+    // Update outgoing messages when the recipient reads them.
+    socket.on('messages:seen', ({ messageIds }) => {
+      const seenIds = new Set((messageIds || []).map(String))
+
+      setMessages((previousMessages) =>
+        previousMessages.map((message) =>
+          message.sender === 'You' && seenIds.has(String(message.id))
+            ? { ...message, status: 'seen' }
+            : message
+        )
+      )
     })
 
     return () => {
@@ -194,7 +280,10 @@ function App() {
 
     const previousConversationId = joinedConversationRef.current
 
-    if (previousConversationId && previousConversationId !== conversationId) {
+    if (
+      previousConversationId &&
+      previousConversationId !== conversationId
+    ) {
       socket.emit('conversation:leave', previousConversationId)
     }
 
@@ -210,8 +299,7 @@ function App() {
     }
   }, [activeConversation?._id])
 
-
-  // Register
+  // Register.
   async function handleRegister(userData) {
     try {
       setRequestLoading(true)
@@ -226,7 +314,7 @@ function App() {
     }
   }
 
-  // Login
+  // Login.
   async function handleLogin(credentials) {
     try {
       setRequestLoading(true)
@@ -244,7 +332,7 @@ function App() {
     }
   }
 
-  // Logout
+  // Logout.
   function handleLogout() {
     selectionRequest.current += 1
     localStorage.removeItem('chatzy_token')
@@ -261,7 +349,7 @@ function App() {
     setShowMobileChat(false)
   }
 
-  // Open an existing conversation or create a new one
+  // Open an existing conversation or create a new one.
   async function handleSelectChat(chat) {
     const requestNumber = ++selectionRequest.current
 
@@ -276,7 +364,7 @@ function App() {
       const conversationData = await createConversation(token, chat.id)
       const conversation = conversationData.conversation
 
-      // Ignore the response if another user was selected meanwhile
+      // Ignore the response if another user was selected meanwhile.
       if (requestNumber !== selectionRequest.current) return
 
       setActiveConversation(conversation)
@@ -288,11 +376,35 @@ function App() {
 
       if (requestNumber !== selectionRequest.current) return
 
-      setMessages(
-        messageData.messages.map((message) =>
-          formatMessage(message, currentUser)
-        )
+      const formattedMessages = messageData.messages.map((message) =>
+        formatMessage(message, currentUser)
       )
+
+      setMessages(formattedMessages)
+
+      // Mark messages from the other participant as seen.
+      try {
+        const readData = await markConversationAsRead(
+          token,
+          conversation._id
+        )
+
+        if (requestNumber !== selectionRequest.current) return
+
+        const seenIds = new Set(
+          (readData.messageIds || []).map(String)
+        )
+
+        setMessages((previousMessages) =>
+          previousMessages.map((message) =>
+            seenIds.has(String(message.id))
+              ? { ...message, status: 'seen' }
+              : message
+          )
+        )
+      } catch (readError) {
+        console.error('Could not mark conversation as seen:', readError.message)
+      }
     } catch (error) {
       if (requestNumber === selectionRequest.current) {
         setMessagesError(error.message)
@@ -304,7 +416,7 @@ function App() {
     }
   }
 
-  // Save a message in MongoDB
+  // Save a message in MongoDB.
   async function handleSendMessage(text) {
     if (!activeConversation || sending) return
 
@@ -355,7 +467,6 @@ function App() {
         messageId
       )
 
-      // Update the sender's screen immediately.
       setMessages((previousMessages) =>
         previousMessages.filter(
           (message) => message.id !== messageId
@@ -365,7 +476,8 @@ function App() {
       setMessagesError(error.message)
     }
   }
-  // Restore-session loading screen
+
+  // Restore-session loading screen.
   if (authLoading) {
     return (
       <div className="auth-loading">
@@ -374,7 +486,7 @@ function App() {
     )
   }
 
-  // Login and registration
+  // Login and registration.
   if (!token || !currentUser) {
     if (authMode === 'register') {
       return (
@@ -403,7 +515,7 @@ function App() {
     )
   }
 
-  // Main Chatzy application
+  // Main Chatzy application.
   return (
     <div className={`app-container ${showMobileChat ? 'mobile-chat-open' : ''}`}>
       <Sidebar

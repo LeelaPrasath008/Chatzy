@@ -74,7 +74,20 @@ function ChatWindow({
 
                   {message.sender === 'You' && (
                     <>
-                      <span className="message-status sent">✓</span>
+                      <span
+                        className={`message-status ${message.status || 'sent'}`}
+                        title={
+                          message.status === 'seen'
+                            ? 'Seen'
+                            : message.status === 'delivered'
+                              ? 'Delivered'
+                              : 'Sent'
+                        }
+                      >
+                        {message.status === 'seen' || message.status === 'delivered'
+                          ? '✓✓'
+                          : '✓'}
+                      </span>
 
                       <button
                         type="button"

@@ -208,6 +208,78 @@ const sendMessage = async (req, res) => {
 }
 
 
+
+// Mark messages sent by the other participant as seen.
+const markMessagesAsSeen = async (req, res) => {
+  try {
+    const { conversationId } = req.params
+    const currentUserId = req.user.userId
+
+    if (!mongoose.isValidObjectId(conversationId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid conversation ID',
+      })
+    }
+
+    const conversation = await Conversation.findOne({
+      _id: conversationId,
+      participants: currentUserId,
+    })
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        message: 'Conversation not found',
+      })
+    }
+
+    const now = new Date()
+
+    const updatedMessages = await Message.find({
+      conversation: conversationId,
+      sender: { $ne: currentUserId },
+      status: { $ne: 'seen' },
+    }).select('_id')
+
+    if (updatedMessages.length > 0) {
+      const messageIds = updatedMessages.map(message => message._id)
+
+      await Message.updateMany(
+        { _id: { $in: messageIds } },
+        {
+          $set: {
+            status: 'seen',
+            seenAt: now,
+          },
+        }
+      )
+
+      const io = req.app.get('io')
+
+      io.to(`conversation:${conversationId}`).emit('messages:seen', {
+        conversationId,
+        messageIds: messageIds.map(id => id.toString()),
+        seenAt: now,
+        seenBy: currentUserId.toString(),
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      messageIds: updatedMessages.map(message => message._id.toString()),
+      seenAt: now,
+    })
+  } catch (error) {
+    console.error('Mark messages as seen error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while marking messages as seen',
+    })
+  }
+}
+
 // Delete a message for everyone
 const deleteMessage = async (req, res) => {
   try {
@@ -312,5 +384,6 @@ module.exports = {
   getConversations,
   getMessages,
   sendMessage,
+  markMessagesAsSeen,
   deleteMessage,
 }
