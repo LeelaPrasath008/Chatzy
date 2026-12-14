@@ -615,7 +615,18 @@
     margin-right: 13px;
     margin-left: 13px;
   }
+.typing-indicator {
+  color: #10b981;
+  font-size: 12px;
+  font-weight: 600;
+  animation: typingPulse 1.2s ease-in-out infinite;
+}
 
+@keyframes typingPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
   .chat-window-header {
     padding: 0 16px;
   }

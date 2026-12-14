@@ -7,6 +7,9 @@ function ChatWindow({
   messages,
   onSendMessage,
   onDeleteMessage,
+  onTyping,
+  onStopTyping,
+  isOtherUserTyping,
   loading,
   error,
   sending,
@@ -45,7 +48,10 @@ function ChatWindow({
 
         <div>
           <h2>{selectedChat.name}</h2>
-          <span>{selectedChat.email || 'Chatzy user'}</span>
+
+          <span className={isOtherUserTyping ? 'typing-indicator' : ''}>
+            {isOtherUserTyping ? 'typing...' : (selectedChat.email || 'Chatzy user')}
+          </span>
         </div>
       </header>
 
@@ -111,6 +117,9 @@ function ChatWindow({
 
       <ChatInput
         onSendMessage={onSendMessage}
+        onTyping={onTyping}
+        onStopTyping={onStopTyping}
+        isOtherUserTyping={isOtherUserTyping}
         disabled={loading || sending}
       />
     </main>

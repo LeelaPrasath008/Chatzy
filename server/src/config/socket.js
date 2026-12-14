@@ -127,6 +127,44 @@ function initializeSocket(server) {
     socket.on('disconnect', () => {
       console.log(`User disconnected: ${socket.userId}`)
     })
+
+    socket.on('typing:start',async({conversationId}={})=>{
+      try{
+        if(!conversationId) return
+
+        const existingConversation = await Conversation.findOne({
+          _id: conversationId,
+          participants: socket.userId,
+        })
+
+        if(!existingConversation) return
+
+        socket.to(`conversation:${conversationId}`).emit('typing:start', 
+          {conversationId, userId: socket.userId})
+
+      }catch(error){
+        console.error('Typing event error:',error.message)
+      }
+    })
+
+    socket.on('typing:stop', async({conversationId}={})=>{
+      try{
+        if(!conversationId)  return 
+
+        const existingConversation =  await Conversation.findOne({
+          _id: conversationId,
+          participants: socket.userId,
+        })
+
+        if (!existingConversation) return
+
+        socket.to(`conversation:${conversationId}`).emit('typing:stop',
+          {conversationId, userId: socket.userId})
+
+      }catch(error){
+        console.error('Typing event error:',error.message)
+      }
+    })
   })
 
   return io

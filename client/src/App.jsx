@@ -68,13 +68,14 @@ function App() {
   const socketRef = useRef(null)
   const joinedConversationRef = useRef(null)
   const activeConversationRef = useRef(null)
+  const typingTimeoutRef = useRef(null)
 
   // Keep the active conversation ID available to socket listeners
   // without reconnecting the socket every time the conversation changes.
   activeConversationRef.current = activeConversation?._id || null
 
   const [showMobileChat, setShowMobileChat] = useState(false)
-
+  const [isOtherUserTyping, setIsOtherUserTyping] = useState(false)
   // Restore login session.
   useEffect(() => {
     async function restoreSession() {
@@ -216,6 +217,27 @@ function App() {
       }
     })
 
+    socket.on('typing:start', ({ conversationId}) => {
+      if (String(conversationId) !== String(activeConversationRef.current)) {
+        return
+      }
+      clearTimeout(typingTimeoutRef.current)
+
+      setIsOtherUserTyping(true)
+
+      typingTimeoutRef.current = setTimeout(() => {
+        setIsOtherUserTyping(false)
+      }, 3000)
+    })
+
+    socket.on('typing:stop', ({ conversationId, userId }) => {
+      if (String(conversationId) !== String(activeConversationRef.current)) {
+        return
+      }
+      clearTimeout(typingTimeoutRef.current)
+      setIsOtherUserTyping(false)
+    })
+
     // Remove deleted messages from the active conversation.
     socket.on('message:deleted', ({ conversationId, messageId }) => {
       if (
@@ -265,6 +287,8 @@ function App() {
     })
 
     return () => {
+      socket.off('typing:start')
+      socket.off('typing:stop')
       socket.disconnect()
       socketRef.current = null
       joinedConversationRef.current = null
@@ -334,6 +358,8 @@ function App() {
 
   // Logout.
   function handleLogout() {
+    clearTimeout(typingTimeoutRef.current)
+    setIsOtherUserTyping(false)
     selectionRequest.current += 1
     localStorage.removeItem('chatzy_token')
 
@@ -476,6 +502,22 @@ function App() {
       setMessagesError(error.message)
     }
   }
+  function handleTyping(){
+    const socket = socketRef.current
+    if(!socket|| !activeConversation) return
+    socket.emit('typing:start',{conversationId: activeConversation._id
+
+    })
+  }
+  function handleStopTyping() {
+    const socket = socketRef.current
+
+    if (!socket || !activeConversation) return
+
+    socket.emit('typing:stop', {
+      conversationId: activeConversation._id,
+    })
+  }
 
   // Restore-session loading screen.
   if (authLoading) {
@@ -535,9 +577,12 @@ function App() {
         selectedChat={selectedChat}
         messages={messages}
         onSendMessage={handleSendMessage}
+        onTyping={handleTyping}
+        onStopTyping={handleStopTyping}
         onDeleteMessage={handleDeleteMessage}
         loading={messagesLoading}
         error={messagesError}
+        isOtherUserTyping={isOtherUserTyping}
         sending={sending}
         onBack={() => setShowMobileChat(false)}
       />
